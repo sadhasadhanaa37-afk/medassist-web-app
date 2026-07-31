@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedAssist - ABC Hospital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-hospital"></i>
+                <span>ABC Hospital</span>
+            </div>
+            <div class="nav-links">
+                <a href="#" class="active"><i class="fa-regular fa-comment-dots"></i> MedAssist</a>
+                <a href="#"><i class="fa-solid fa-calendar-check"></i> Appointments</a>
+                <a href="#"><i class="fa-solid fa-user-doctor"></i> Specialists</a>
+                <a href="#"><i class="fa-solid fa-truck-medical"></i> Emergency</a>
+                <a href="#"><i class="fa-solid fa-truck-fast"></i> Ambulance</a>
+            </div>
+            <div class="sidebar-footer">
+                <p>24/7 Support</p>
+                <p class="phone"><i class="fa-solid fa-phone"></i> 108</p>
+            </div>
+        </div>
+        
+        <main class="chat-container">
+            <header class="chat-header">
+                <div class="header-info">
+                    <h1>MedAssist AI</h1>
+                    <p>Your Virtual Healthcare Assistant</p>
+                </div>
+                <div class="header-actions">
+                    <button id="theme-toggle" class="icon-btn"><i class="fa-solid fa-moon"></i></button>
+                    <button class="icon-btn" onclick="clearChat()"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+            </header>
+            
+            <div class="chat-messages" id="chat-messages">
+                <div class="message assistant welcome">
+                    <div class="avatar"><i class="fa-solid fa-robot"></i></div>
+                    <div class="message-content">
+                        Hello! I'm MedAssist, the AI Support Assistant for ABC Multi-Speciality Hospital in Dindigul. How can I help you today?
+                        <div class="quick-replies" style="margin-top: 15px; display: flex; flex-wrap: wrap; gap: 8px;">
+                            <button class="quick-reply-btn" style="background: var(--bg-main); border: 1px solid var(--primary); color: var(--primary); padding: 5px 12px; border-radius: 15px; cursor: pointer; font-size: 0.9rem;">I have a fever</button>
+                            <button class="quick-reply-btn" style="background: var(--bg-main); border: 1px solid var(--primary); color: var(--primary); padding: 5px 12px; border-radius: 15px; cursor: pointer; font-size: 0.9rem;">Book Appointment</button>
+                            <button class="quick-reply-btn" style="background: var(--bg-main); border: 1px solid var(--primary); color: var(--primary); padding: 5px 12px; border-radius: 15px; cursor: pointer; font-size: 0.9rem;">Specialists</button>
+                            <button class="quick-reply-btn" style="background: var(--bg-main); border: 1px solid var(--primary); color: var(--primary); padding: 5px 12px; border-radius: 15px; cursor: pointer; font-size: 0.9rem;">Emergency / Ambulance</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input-area">
+                <form id="chat-form">
+                    <div class="input-wrapper">
+                        <input type="text" id="user-input" placeholder="Type your health or hospital related question here..." autocomplete="off" required>
+                        <button type="submit" id="send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </form>
+                <p class="disclaimer">MedAssist provides general hospital info and is not a replacement for professional medical advice. In emergencies, call 108.</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
