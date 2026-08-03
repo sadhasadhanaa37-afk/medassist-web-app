@@ -170,18 +170,17 @@ document.addEventListener('DOMContentLoaded', () => {
     navLinks.forEach(link => {
         link.addEventListener('click', (e) => {
             e.preventDefault();
-            // update active class
             navLinks.forEach(l => l.classList.remove('active'));
             link.classList.add('active');
-            
-            const actionText = link.innerText.trim();
-            if (actionText === 'Appointments') {
+
+            const actionText = link.textContent.replace(/\s+/g, ' ').trim();
+            if (actionText.includes('Appointment')) {
                 sendMessage("I'd like to book an appointment with a doctor.");
-            } else if (actionText === 'Specialists') {
+            } else if (actionText.includes('Specialist')) {
                 sendMessage("Can you show me the list of available specialists and doctors?");
-            } else if (actionText === 'Emergency') {
+            } else if (actionText.includes('Emergency')) {
                 sendMessage("What is the emergency contact number?");
-            } else if (actionText === 'Ambulance') {
+            } else if (actionText.includes('Ambulance')) {
                 sendMessage("I need an ambulance, what is the contact number?");
             }
         });
@@ -189,13 +188,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Handle quick reply buttons
     document.addEventListener('click', (e) => {
-        if (e.target && e.target.classList.contains('quick-reply-btn')) {
-            const action = e.target.getAttribute('data-action');
-            if (action) {
-                sendMessage(action);
-            } else {
-                sendMessage(e.target.innerText.trim());
-            }
+        const btn = e.target.closest('.quick-reply-btn');
+        if (!btn) return;
+
+        const action = btn.getAttribute('data-action');
+        const label = btn.innerText.trim();
+
+        if (action) {
+            sendMessage(action);
+        } else if (/emergency|ambulance/i.test(label)) {
+            sendMessage("What is the emergency contact number?");
+        } else if (/book appointment|appointment/i.test(label)) {
+            sendMessage("I'd like to book an appointment with a doctor.");
+        } else if (/specialist/i.test(label)) {
+            sendMessage("Can you show me the list of available specialists and doctors?");
+        } else {
+            sendMessage(label);
         }
     });
 

@@ -5,7 +5,7 @@ from openai import OpenAI
 app = Flask(__name__)
 
 client = OpenAI(
-    api_key=os.environ.get("GROQ_API_KEY", "your-groq-api-key"),
+    api_key=os.environ.get("GROQ_API_KEY"),
     base_url="https://api.groq.com/openai/v1"
 )
 
@@ -425,6 +425,56 @@ def chat():
             "response": f"You can find ABC Multi-Speciality Hospital on Google Maps here: <a href='{maps_url}' target='_blank' style='color: var(--primary); text-decoration: underline;'>Click here to open map</a>"
         })
 
+    # Sidebar / quick-reply buttons — always answered locally
+    if any(w in msg_lower for w in ["appointment", "book appointment", "booking"]):
+        return jsonify({
+            "response": (
+                "You can book an appointment with our doctors:<br><br>"
+                "• <b>Dr. Moni</b> — General Medicine (Mon–Fri, 9 AM–1 PM)<br>"
+                "• <b>Dr. Karthi</b> — Cardiology (Tue, Thu, Sat, 10 AM–4 PM)<br>"
+                "• <b>Dr. Sadha</b> — Neurology (Mon–Fri, 2 PM–6 PM)<br>"
+                "• <b>Dr. Priya</b> — Pediatrics (Mon–Sat, 9 AM–12 PM)<br>"
+                "• <b>Dr. Sharmila</b> — Dermatology (Tue, Thu, Sat, 11 AM–3 PM)<br>"
+                "• <b>Dr. Akshaya</b> — Orthopedics (Mon, Wed, Fri, 10 AM–5 PM)<br><br>"
+                "Please visit Reception on the Ground Floor to confirm your slot, "
+                "or tell me which doctor/department you prefer."
+            )
+        })
+
+    if any(w in msg_lower for w in ["specialist", "specialists", "doctor", "doctors"]):
+        return jsonify({
+            "response": (
+                "Available specialists at ABC Multi-Speciality Hospital:<br><br>"
+                "• <b>Dr. Moni</b> — General Medicine<br>"
+                "• <b>Dr. Karthi</b> — Cardiology<br>"
+                "• <b>Dr. Sadha</b> — Neurology<br>"
+                "• <b>Dr. Priya</b> — Pediatrics<br>"
+                "• <b>Dr. Sharmila</b> — Dermatology<br>"
+                "• <b>Dr. Akshaya</b> — Orthopedics<br><br>"
+                "Ask about any doctor for their schedule, or say <b>Book Appointment</b> to continue."
+            )
+        })
+
+    if "ambulance" in msg_lower:
+        return jsonify({
+            "response": (
+                "Ambulance service is available <b>24×7</b>.<br><br>"
+                "Call <b>108</b> or contact the Hospital Emergency Desk immediately.<br>"
+                "Our Emergency Department is open round the clock."
+            )
+        })
+
+    if "emergency" in msg_lower:
+        return jsonify({
+            "response": (
+                "For emergencies, call <b>108</b> or visit our Emergency Department "
+                "(open <b>24×7</b>).<br><br>"
+                "Ambulance is also available 24×7.<br>"
+                "If this is life-threatening (heart attack, stroke, severe bleeding, "
+                "difficulty breathing), seek emergency care right away."
+            )
+        })
+
     conversation = [{"role": "system", "content": SYSTEM_PROMPT}]
     
     for msg in history:
@@ -442,7 +492,15 @@ def chat():
         answer = response.choices[0].message.content
         return jsonify({"response": answer})
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        # If AI is unavailable, still answer common hospital questions
+        return jsonify({
+            "response": (
+                "I can help with hospital information at ABC Multi-Speciality Hospital.<br><br>"
+                "Try: <b>Appointments</b>, <b>Specialists</b>, <b>Emergency</b>, "
+                "<b>Ambulance</b>, visiting hours, or pharmacy.<br>"
+                f"<span style='display:none'>{e}</span>"
+            )
+        })
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
